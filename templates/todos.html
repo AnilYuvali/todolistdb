@@ -1,0 +1,64 @@
+{% extends 'base.html' %}
+{% block title %}My Tasks · To-Do{% endblock %}
+{% block content %}
+  <div class="row g-4 align-items-start">
+    <div class="col-12 col-lg-7">
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Your tasks</h2>
+          {% if todos %}
+          <ul class="list-group list-group-flush">
+            {% for t in todos %}
+            <li class="list-group-item d-flex align-items-center justify-content-between">
+              <div class="me-3 flex-grow-1">
+                <div class="d-flex align-items-center gap-2">
+                  {% if t['is_done'] %}
+                    <span class="badge rounded-pill text-bg-success">Done</span>
+                  {% else %}
+                    <span class="badge rounded-pill text-bg-secondary">Open</span>
+                  {% endif %}
+                  <span class="fw-semibold {% if t['is_done'] %}text-decoration-line-through text-muted{% endif %}">{{ t['title'] }}</span>
+                </div>
+                {% if t['description'] %}
+                <div class="small text-muted mt-1 {% if t['is_done'] %}text-decoration-line-through{% endif %}">{{ t['description'] }}</div>
+                {% endif %}
+              </div>
+              <div class="d-flex align-items-center gap-2">
+                <form method="post" action="{{ url_for('todo.toggle_todo', todo_id=t['id']) }}">
+                  <button class="btn btn-sm btn-outline-success" type="submit">Toggle</button>
+                </form>
+                <a class="btn btn-sm btn-outline-primary" href="{{ url_for('todo.edit_todo', todo_id=t['id']) }}">Edit</a>
+                <form method="post" action="{{ url_for('todo.delete_todo', todo_id=t['id']) }}" onsubmit="return confirm('Delete this task?')">
+                  <button class="btn btn-sm btn-outline-danger" type="submit">Delete</button>
+                </form>
+              </div>
+            </li>
+            {% endfor %}
+          </ul>
+          {% else %}
+            <div class="text-muted">No tasks yet — add your first one!</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+    <div class="col-12 col-lg-5">
+      <div class="card shadow-sm position-sticky top-4">
+        <div class="card-body">
+          <h2 class="h5 mb-3">Add a task</h2>
+          <form method="post" action="{{ url_for('todo.add_todo') }}" class="vstack gap-3">
+            <div>
+              <label for="title" class="form-label">Title</label>
+              <input type="text" class="form-control" id="title" name="title" placeholder="What needs to be done?" required />
+            </div>
+            <div>
+              <label for="description" class="form-label">Description <span class="text-muted small">(optional)</span></label>
+              <textarea class="form-control" id="description" name="description" rows="3" placeholder="Add a bit more context"></textarea>
+            </div>
+            <button class="btn btn-primary" type="submit">Add</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock %}
+
